@@ -17,7 +17,7 @@ import { PRESETS_ROUTE, REVEAL_ROUTE, ROSTER_ROUTE, SELECT_ROUTE, decodeRoster }
 const ID = 'dsh-soul-presets'
 
 /** The profile entry whose `active` field holds the selection; see the Host `Config`. */
-export const SOUL_PRESET_ENTRY = 'local-soul-presets'
+export const SOUL_PRESET_ENTRY = 'soul-presets'
 
 /** Locale namespace owned by this bundle's dictionary. */
 export const NS = 'localSoulPreset'

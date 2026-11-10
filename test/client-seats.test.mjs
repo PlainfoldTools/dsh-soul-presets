@@ -343,7 +343,7 @@ test('设置表单按 profile entry 名取用', () => {
   const h = harness()
   try {
     mount(h)
-    assert.deepEqual(h.bound, ['local-soul-presets'])
+    assert.deepEqual(h.bound, ['soul-presets'])
   } finally {
     h.restore()
   }

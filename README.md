@@ -7,13 +7,13 @@
 | 项 | 值 |
 |---|---|
 | 包名 | `dsh-soul-presets` |
-| 版本 | `0.1.7`（`private`，不发布） |
+| 版本 | `0.1.8`（`private`，不发布） |
 | 部署机工作副本 | `L:\dsh\.local-deploy\soul-presets-plugin\`（即本仓库的检出） |
 | 类型 | host + client bundle（`dsh.client.platform: web`，自带 `dsh.bundle.patch`） |
 | 安装 spec | `file:L:/dsh/.local-deploy/soul-presets-plugin` |
 | 宿主半区入口 | `lib/index.js`（预构建产物随仓库提交，安装后不读 `src/`；在 dsh 检出内 `pnpm run build` 重建，改完 `src/` 要把新的 `lib/` 一并提交） |
 | 浏览器半区入口 | `lib/client.js`（预构建产物，随仓库提交） |
-| 配置位置（0.1.7 起） | `L:\dsh\.dsh-home\profiles\web\cordis.patch.yml` 里 `local-soul-presets` 条目的 `config.active`；0.1.6 及更早是 `settings.yaml` 的 `soul-preset` 命名空间 |
+| 配置位置（0.1.7 起） | `L:\dsh\.dsh-home\profiles\web\cordis.patch.yml` 里 `soul-presets` 条目的 `config.active`；0.1.6 及更早是 `settings.yaml` 的 `soul-preset` 命名空间 |
 
 它是 dsh 仓库的**仓库外插件**：不改 `packages/` 或其他已跟踪源码，只作为一个 profile bundle 挂到 `web` profile。构建依赖 dsh 检出（tsdown 与 schemastery 取自 `../../`，见 `package.json` 的 scripts 与 devDependencies），因此在本仓库独立检出里直接 `pnpm run build` 不可用——工作副本必须位于 dsh 检出内。功能生效还需要另外两处改动（见文末"生效所需的三处改动"）。
 
@@ -121,7 +121,7 @@ Assistant = '''
 
 ## 切换与它写在哪里
 
-选择是两层的：**会话覆盖 → 全局默认 → defaultPrompt**。composer 的 chip 走 `POST /plugins/soul-preset/select`（body 是 `{session, id}`；只带 `session` 或 `id` 为空即清除覆盖、回到跟随默认），把该会话的选择写进 `$DSH_HOME/soul-presets/.selections.json`——插入序对象，上限 500 条、最旧先掉；原地改选不挪位，先选的会话保资历，上限掉的是最旧的**选择**而不是最旧的重新确认。roster 读取时顺手清掉指向已不存在预设的行。设置页的表单写的是全局默认：`local-soul-presets` 条目配置的 `active`（空串表示未选），落盘位置是 profile 补丁文件，走设置表单的 RPC，**在 `/api` 的浏览器信任围栏之内**；Loader 把新值提交进运行中的配置引用并发 `loader/volatile-update`，插件的缓存随之刷新，不需要重挂载。`select` 在围栏之外，带与 roster 相同的回环 Host／Origin 守卫（见下节）。
+选择是两层的：**会话覆盖 → 全局默认 → defaultPrompt**。composer 的 chip 走 `POST /plugins/soul-preset/select`（body 是 `{session, id}`；只带 `session` 或 `id` 为空即清除覆盖、回到跟随默认），把该会话的选择写进 `$DSH_HOME/soul-presets/.selections.json`——插入序对象，上限 500 条、最旧先掉；原地改选不挪位，先选的会话保资历，上限掉的是最旧的**选择**而不是最旧的重新确认。roster 读取时顺手清掉指向已不存在预设的行。设置页的表单写的是全局默认：`soul-presets` 条目配置的 `active`（空串表示未选），落盘位置是 profile 补丁文件，走设置表单的 RPC，**在 `/api` 的浏览器信任围栏之内**；Loader 把新值提交进运行中的配置引用并发 `loader/volatile-update`，插件的缓存随之刷新，不需要重挂载。`select` 在围栏之外，带与 roster 相同的回环 Host／Origin 守卫（见下节）。
 
 裁决发生在 Host（`effective(sessionId)`）：会话覆盖指向可用预设就用它，覆盖悬空（预设已删或损坏）时降级到全局默认，**绝不落到「未选」**；`soul-prompt.mjs` 把 `agent.session.header.id` 递进服务按会话解析。roster 路由带 `?session=<id>` 时回显该会话的生效值并带 `overridden` 标记（区分「自己选的」与「跟随默认」）。浏览器半区为此读两个视图：chip 与 dock 用带 session 参数、且记住最近一次会话的视图（会话无关的刷新不至于把 chip 突然换回默认视图），设置页用默认视图；动作失败写两个视图。有覆盖时切换菜单顶部多一行「跟随默认」；生效值来自默认时 chip 显示「默认 · 名字」、dock 显示「预设（默认）：名字」。会话 id 的 wire 校验是 `^session-[A-Za-z0-9-]{1,64}$`（真实形状 `session-<uuid>`，测试里是 `session-<n>`）。
 

@@ -11,7 +11,7 @@ const resolveSettings = value => SoulPresetSettings(value)
 const plainActive = value => resolveSettings(value).active.get()
 
 test('配置所在的 profile entry 名固定', () => {
-  assert.equal(SOUL_PRESET_ENTRY, 'local-soul-presets')
+  assert.equal(SOUL_PRESET_ENTRY, 'soul-presets')
 })
 
 test('active 是 volatile 字段，设置表单才投影得到它', () => {

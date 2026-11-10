@@ -13,7 +13,7 @@ import z from '@deepseek-ai/schemastery'
 import { PRESET_ID } from './presets.mjs'
 
 /** Profile entry id the settings form and the browser half address. */
-export const SOUL_PRESET_ENTRY = 'local-soul-presets'
+export const SOUL_PRESET_ENTRY = 'soul-presets'
 
 /**
  * The id rule with an empty value allowed, derived from the one source: the
